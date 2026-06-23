@@ -158,6 +158,14 @@ class UltraResult:
     workflow: dict = field(default_factory=dict)
 
 
+def _neutralize_delims(s: str) -> str:
+    """Break only the exact closing-delimiter tokens the context format uses, so a
+    worker reply that emits `</Agent N response>` (or `</Subtask ...>`) cannot
+    forge a block boundary in the next step's context. Ordinary angle brackets in
+    content (e.g. `vector<int>`, `a < b`) are left untouched."""
+    return s.replace("</Subtask", "< /Subtask").replace("</Agent", "< /Agent")
+
+
 class ConductorExecutor:
     """Parse a Conductor completion into a workflow DAG and execute it. [EXEC]
 
@@ -191,7 +199,7 @@ class ConductorExecutor:
             for j in sees:
                 ctx += (f"\n<Subtask assigned to Agent {model_ids[j]}>{subtasks[j]}"
                         f"</Subtask assigned to Agent {model_ids[j]}>"
-                        f"\n<Agent {model_ids[j]} response>{outputs[j].strip()}"
+                        f"\n<Agent {model_ids[j]} response>{_neutralize_delims(outputs[j].strip())}"
                         f"</Agent {model_ids[j]} response>")
             user = (f"USER QUESTION context:\n{ctx}\n\nYour subtask: {sub}"
                     if ctx else f"Your subtask: {sub}")

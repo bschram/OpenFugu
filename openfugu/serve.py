@@ -23,7 +23,7 @@ Query:
   curl localhost:8088/v1/chat/completions -d '{"messages":[{"role":"user","content":"..."}]}'
 """
 from __future__ import annotations
-import argparse, glob, json, os, sys, time, uuid
+import argparse, glob, json, os, sys, time, traceback, uuid
 import numpy as np
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -56,6 +56,10 @@ def _chat_response(text: str, model: str, usage_turns: int) -> dict:
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    # bound request-socket I/O so a stalled client can't pin a worker thread
+    # forever. NOTE: this caps reading the request, not worker generation —
+    # a genuinely hung worker model is a separate, documented limitation.
+    timeout = 120
 
     def _send(self, code: int, body: dict):
         data = json.dumps(body).encode()
@@ -91,6 +95,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, _chat_response(res.final, req.get("model", MODEL_NAME),
                                            len(res.turns)))
         except Exception as e:
+            # surface the failure for the operator instead of swallowing it;
+            # the client still gets a clean 500 with the message only.
+            traceback.print_exc()
             self._send(500, {"error": str(e)})
 
     def log_message(self, *a):       # quiet
@@ -153,7 +160,7 @@ def main():
     print(f"[serve] loading TRINITY router ({args.model}) ...", flush=True)
     ROUTER = FuguRouter(args.model, args.vector, seed=0)
     if args.head:                                  # layer a trained head over base SVF
-        h = np.load(args.head).astype(np.float64)
+        h = np.load(args.head, allow_pickle=False).astype(np.float64)
         if h.shape != (HEAD_ROWS * HIDDEN,):
             raise ValueError(f"--head must be {HEAD_ROWS * HIDDEN} floats, got {h.shape}")
         ROUTER.head = ROUTER.torch.from_numpy(h.copy()).float().reshape(

@@ -17,7 +17,7 @@ MODEL = os.environ.get("FUGU_MODEL","Qwen/Qwen3-0.6B")
 VEC = os.environ.get("FUGU_VECTOR","artifacts/model_iter_60.npy")
 OPT_LAYERS = {26}
 
-v = np.load(VEC).astype(np.float64)
+v = np.load(VEC, allow_pickle=False).astype(np.float64)
 tok = AutoTokenizer.from_pretrained(MODEL)
 model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32).eval()
 sd = model.state_dict()

@@ -98,7 +98,7 @@ def main():
 
     # get a trained coordinator: load if present, else self-train now
     if os.path.exists(args.coordinator):
-        head = np.load(args.coordinator)
+        head = np.load(args.coordinator, allow_pickle=False)
         print(f"[eval] loaded trained coordinator: {args.coordinator}", flush=True)
         print(f"[eval] world seed {args.world_seed} (must match the coordinator's "
               f"training world)", flush=True)

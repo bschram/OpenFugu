@@ -112,7 +112,9 @@ class FuguRouter:
         self.torch = torch
         self.rng = np.random.default_rng(seed)
 
-        vec = np.load(vector_path).astype(np.float64)
+        # allow_pickle=False: the vector is a plain float array; refuse any
+        # object/pickle payload so a substituted .npy can't execute code on load.
+        vec = np.load(vector_path, allow_pickle=False).astype(np.float64)
         if vec.shape != (VEC_LEN,):
             raise ValueError(f"router vector must be {VEC_LEN} floats, got {vec.shape}")
 

@@ -67,7 +67,7 @@ Other runnable entrypoints (each is a standalone script with `if __name__`):
 
 Serving (OpenAI-compatible `/v1/chat/completions`):
 ```bash
-python openfugu/serve.py --slot-models "<csv>" --port 8088          # litellm worker pool
+python openfugu/serve.py --model <qwen dir> --slot-models "<csv>" --port 8088   # litellm worker pool
 python openfugu/serve.py --model <qwen dir> --vector model_iter_60.npy \
   --head trinity_perstep.npy --local-models "<dir>,<dir>"           # trained head + local pool, no API
 ```

@@ -65,7 +65,7 @@ python train/train_adaptive_pool_perstep.py    # REAL per-step: random k-of-n su
 python train/train_trinity.py             # chance -> optimal routing; PASS in seconds
 
 # SERVE: Fugu as one model (API worker pool via litellm)
-python openfugu/serve.py --slot-models "<csv>" --port 8088
+python openfugu/serve.py --model <qwen3-0.6b dir> --slot-models "<csv>" --port 8088
 curl localhost:8088/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{"messages":[{"role":"user","content":"flatten a nested list in one line"}]}'

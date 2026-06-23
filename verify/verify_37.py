@@ -14,7 +14,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from collections import Counter
 
 MODEL = os.environ.get("FUGU_MODEL","Qwen/Qwen3-0.6B")
-v = np.load(os.environ.get("FUGU_VECTOR","artifacts/model_iter_60.npy")).astype(np.float64)
+v = np.load(os.environ.get("FUGU_VECTOR","artifacts/model_iter_60.npy"), allow_pickle=False).astype(np.float64)
 cases = json.load(open(os.environ.get("FUGU_FIXTURE","artifacts/qwen_router_prompt_eval_cases.json")))["cases"]
 
 tok = AutoTokenizer.from_pretrained(MODEL)
